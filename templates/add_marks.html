@@ -1,0 +1,58 @@
+{% extends "index.html" %}
+{% block title %}Add Marks{% endblock %}
+{% block content %}
+<div class="card shadow-sm mx-auto" style="max-width:600px">
+  <div class="card-body p-4">
+    <h3 class="mb-3">Add / Update Marks</h3>
+    {% if not students %}
+      <div class="alert alert-warning">No students have registered yet.</div>
+    {% endif %}
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <label class="form-label">Student</label>
+      <select class="form-select mb-3" name="student_id" required>
+        <option value="">Select student</option>
+        {% for s in students %}
+          <option value="{{ s.id }}" {{ 'selected' if form.student_id == s.id|string }}>
+            {{ s.login_id }} - {{ s.name }}
+          </option>
+        {% endfor %}
+      </select>
+      <label class="form-label">Semester</label>
+      <select class="form-select mb-3" name="semester" required>
+        {% for s in semesters %}
+          <option value="{{ s }}" {{ 'selected' if form.semester == s|string }}>Semester {{ s }}</option>
+        {% endfor %}
+      </select>
+      <label class="form-label">Subject</label>
+      <input class="form-control mb-3" name="subject" value="{{ form.subject }}" required>
+      <div class="row">
+        <div class="col-6">
+          <label class="form-label">Internal (max {{ internal_max }})</label>
+          <input class="form-control mb-3" type="number" id="internal" name="internal"
+                 min="0" max="{{ internal_max }}" value="{{ form.internal }}" required>
+        </div>
+        <div class="col-6">
+          <label class="form-label">External (max {{ external_max }})</label>
+          <input class="form-control mb-3" type="number" id="external" name="external"
+                 min="0" max="{{ external_max }}" value="{{ form.external }}" required>
+        </div>
+      </div>
+      <p class="fw-bold">Total: <span id="total">0</span></p>
+      <button class="btn btn-primary w-100">Save Marks</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const a = document.getElementById('internal');
+  const b = document.getElementById('external');
+  function update() {
+    document.getElementById('total').textContent = Number(a.value) + Number(b.value);
+  }
+  a.addEventListener('input', update);
+  b.addEventListener('input', update);
+  update();
+</script>
+{% endblock %}

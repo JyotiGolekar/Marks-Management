@@ -1,0 +1,73 @@
+{% extends "index.html" %}
+{% block title %}View Marks{% endblock %}
+{% block content %}
+<h3 class="mb-3">{{ 'My Marks' if user.role == 'student' else 'Student Marks' }}</h3>
+
+<form class="row g-2 mb-4">
+  {% if user.role == 'teacher' %}
+  <div class="col-md-4">
+    <input class="form-control" name="q" value="{{ q }}" placeholder="Search name or register number">
+  </div>
+  {% endif %}
+  <div class="col-md-3">
+    <select class="form-select" name="semester">
+      <option value="">All semesters</option>
+      {% for s in semesters %}
+        <option value="{{ s }}" {{ 'selected' if semester == s }}>Semester {{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-primary">Filter</button></div>
+  <div class="col-auto">
+    <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print</button>
+  </div>
+</form>
+
+{% for r in results %}
+<div class="card shadow-sm mb-4">
+  <div class="card-header fw-bold">{{ r.name }} ({{ r.login_id }}) | Semester {{ r.semester }}</div>
+  <div class="table-responsive">
+    <table class="table table-striped mb-0">
+      <thead>
+        <tr>
+          <th>Subject</th><th>Internal</th><th>External</th><th>Total</th><th>Grade</th>
+          {% if user.role == 'teacher' %}<th>Actions</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in r.subjects %}
+        <tr>
+          <td>{{ m.subject }}</td>
+          <td>{{ m.internal }}</td>
+          <td>{{ m.external }}</td>
+          <td>{{ m.total }}</td>
+          <td><span class="badge bg-{{ 'danger' if m.grade == 'F' else 'success' }}">{{ m.grade }}</span></td>
+          {% if user.role == 'teacher' %}
+          <td class="text-nowrap">
+            <a class="btn btn-sm btn-outline-primary"
+               href="{{ url_for('add_marks', student_id=m.student_id, semester=m.semester,
+                        subject=m.subject, internal=m.internal, external=m.external) }}">Edit</a>
+            <form class="d-inline" method="post" action="{{ url_for('delete_marks', mark_id=m.id) }}"
+                  onsubmit="return confirm('Delete this entry?')">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer">
+    <strong>Total:</strong> {{ r.total }} / {{ r.maximum }} &nbsp;
+    <strong>Average:</strong> {{ r.average }} &nbsp;
+    <strong>Grade:</strong> {{ r.grade }} &nbsp;
+    <strong>Result:</strong>
+    <span class="text-{{ 'success' if r.result == 'Pass' else 'danger' }}">{{ r.result }}</span>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info">No marks found.</div>
+{% endfor %}
+{% endblock %}

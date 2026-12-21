@@ -1,0 +1,88 @@
+{% extends "index.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h3>{{ 'My Analytics' if user.role == 'student' else 'Class Analytics' }}</h3>
+  <form>
+    <select class="form-select" name="semester" onchange="this.form.submit()">
+      <option value="">All semesters</option>
+      {% for s in semesters %}
+        <option value="{{ s }}" {{ 'selected' if semester == s }}>Semester {{ s }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="row g-3 mb-3">
+  {% for label, value in [('Subject Entries', stats.entries),
+                          ('Average Marks', stats.average),
+                          ('Subject Pass Rate', stats.pass_rate ~ '%')] %}
+  <div class="col-md-4">
+    <div class="card shadow-sm text-center"><div class="card-body">
+      <div class="text-muted">{{ label }}</div>
+      <div class="fs-2 fw-bold text-primary">{{ value }}</div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if stats.entries %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h5>Subject Performance</h5><canvas id="subjectChart"></canvas>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h5>Grade Distribution</h5><canvas id="gradeChart"></canvas>
+    </div></div>
+  </div>
+  <div class="col-12">
+    <div class="card shadow-sm"><div class="card-body">
+      <h5>{{ chart.third.title }}</h5><canvas id="thirdChart" height="90"></canvas>
+    </div></div>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info">No marks available for analytics yet.</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if stats.entries %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const data = {{ chart|tojson }};
+  const marksScale = { y: { beginAtZero: true, max: 100 } };
+
+  new Chart(document.getElementById('subjectChart'), {
+    type: 'bar',
+    data: { labels: data.labels, datasets: data.datasets },
+    options: { scales: marksScale }
+  });
+
+  const grades = Object.keys(data.grades);
+  new Chart(document.getElementById('gradeChart'), {
+    type: 'doughnut',
+    data: {
+      labels: grades,
+      datasets: [{
+        data: grades.map(g => data.grades[g]),
+        backgroundColor: ['#198754', '#20c997', '#0dcaf0', '#0d6efd',
+                          '#6610f2', '#ffc107', '#fd7e14', '#dc3545']
+      }]
+    }
+  });
+
+  new Chart(document.getElementById('thirdChart'), {
+    type: data.third.type,
+    data: {
+      labels: data.third.labels,
+      datasets: [{ label: 'Average', data: data.third.data }]
+    },
+    options: { scales: marksScale }
+  });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "index.html" %}
+{% block title %}Student Registration{% endblock %}
+{% block content %}
+<div class="card shadow-sm mx-auto" style="max-width:500px">
+  <div class="card-body p-4">
+    <h3 class="mb-3 text-center">Student Registration</h3>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input class="form-control mb-3" name="login_id" placeholder="Register Number" value="{{ form.login_id }}" required>
+      <input class="form-control mb-3" name="name" placeholder="Full Name" value="{{ form.name }}" required>
+      <input class="form-control mb-3" type="email" name="email" placeholder="Email" value="{{ form.email }}">
+      <input class="form-control mb-3" name="phone" placeholder="Phone" value="{{ form.phone }}">
+      <select class="form-select mb-3" name="detail" required>
+        <option value="">Select Semester</option>
+        {% for s in semesters %}
+          <option value="{{ s }}" {{ 'selected' if form.detail == s|string }}>Semester {{ s }}</option>
+        {% endfor %}
+      </select>
+      <input class="form-control mb-3" type="password" name="password" minlength="6" placeholder="Password (min 6)" required>
+      <button class="btn btn-primary w-100">Register</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
